@@ -109,7 +109,7 @@ function hit(raw){
   if(!run)return;
   const masked=raw.includes('*');
   const w=masked?raw.toLowerCase():norm(raw);
-  if(w==='читы'){score+=mhp;mhp=0;chip('читы');anim('shake');pop('ВАНШОТ!','#ff4d5e');$('say').textContent='«Это нечестно!»';render();win();return}
+  if(w==='читы'){score+=mhp;mhp=0;chip('читы');anim('shake');pop('ВАНШОТ!','#ff4d5e');$('say').textContent='«Это нечестно!»';render();win();return true}
   if(!w||(!masked&&!isIns(w)))return;
   const now=Date.now();
   combo=now-lastHit<4000?combo+1:1;lastHit=now;
@@ -124,6 +124,7 @@ function hit(raw){
   $('say').textContent='«'+TAUNT[Math.floor(Math.random()*TAUNT.length)]+'»';
   render();
   if(mhp<=0)win();
+  return true;
 }
 function sched(){
   clearTimeout(tm);
@@ -162,9 +163,8 @@ function startRec(){
     let live='';
     for(let i=e.resultIndex;i<e.results.length;i++){
       const t=e.results[i][0].transcript;live=t;
-      const ws=t.trim().split(/\s+/),n=proc[i]||0;
-      for(let k=n;k<ws.length;k++)hit(ws[k]);
-      proc[i]=ws.length;
+      const ws=t.trim().split(/\s+/);
+      for(let k=0;k<ws.length;k++){const key=i+':'+k;if(proc[key])continue;if(!run){proc[key]=1;continue}if(hit(ws[k]))proc[key]=1}
     }
     $('live').textContent='🎤 '+live;
   };
@@ -175,7 +175,7 @@ function startRec(){
     else if(e.error==='no-speech')st('Тебя не слышно — проверь, какой микрофон выбран в системе и не выключен ли он.');
     else st('Ошибка распознавания: '+e.error);
   };
-  rec.onend=()=>{proc={};if(listen&&run){try{rec.start()}catch(_){}}};
+  rec.onend=()=>{proc={};if(listen){try{rec.start()}catch(_){}}};
   try{rec.start();st(location.protocol==='file:'?'Страница открыта как файл — Chrome часто не даёт микрофон на file://. Запусти через localhost или открой онлайн-версию.':'Микрофон слушает. Говори по-русски!')}catch(_){st('Не удалось включить микрофон.')}
 }
 function stopRec(){listen=false;try{rec&&rec.stop()}catch(_){}rec=null}
