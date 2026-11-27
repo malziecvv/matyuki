@@ -14,8 +14,9 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-
 .top b{color:var(--acc)}
 .stage{position:relative;background:var(--card);border-radius:18px;padding:16px;text-align:center;overflow:hidden}
 .name{font-weight:700;font-size:18px}
-.bar{height:14px;background:#0d0914;border-radius:8px;overflow:hidden;margin:8px 0}
+.bar{position:relative;height:22px;background:#0d0914;border-radius:8px;overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;width:100%;transition:width .25s}
+.bar em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-style:normal;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
 #mh{background:var(--red)}#ph{background:var(--grn)}
 #mon{font-size:120px;line-height:1.1;user-select:none}
 #mon.shake{animation:sh .25s}
@@ -23,14 +24,14 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-
 #mon.atk{animation:at .35s}
 @keyframes at{0%{transform:scale(1)}50%{transform:scale(1.35) translateY(20px)}100%{transform:scale(1)}}
 #say{min-height:22px;color:var(--mut);font-style:italic}
-.pop{position:absolute;left:50%;top:45%;font-weight:800;font-size:26px;pointer-events:none;animation:up 1s forwards}
+.pop{position:absolute;left:50%;top:45%;font-weight:800;font-size:34px;text-shadow:0 2px 4px #000;pointer-events:none;animation:up 1.4s forwards}
 @keyframes up{to{transform:translate(-50%,-90px);opacity:0}}
 .card{background:var(--card);border-radius:14px;padding:12px}
 #live{min-height:22px;color:var(--tx)}
 #st{font-size:13px;color:var(--mut);margin-top:4px}
 #log{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
 #log span{background:#3a2a55;border-radius:12px;padding:3px 10px;font-size:14px}
-.row{display:flex;gap:8px}
+#log span.t3{background:#8a1c30}#log span.t2{background:#7a5a1a}#log span.t1{background:#3a3550;color:#a99cc2}
 input{flex:1;min-width:0;background:#0d0914;color:var(--tx);border:1px solid #3a2a55;border-radius:10px;padding:10px;font-size:16px}
 button{background:var(--acc);color:#1a1020;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:16px;cursor:pointer}
 #ov{position:fixed;inset:0;background:rgba(10,6,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;z-index:5}
@@ -40,72 +41,86 @@ button{background:var(--acc);color:#1a1020;border:0;border-radius:10px;padding:1
 </head>
 <body>
 <div id="app">
-  <div class="top"><span>Уровень <b id="lv">1</b>/5</span><span>Очки: <b id="sc">0</b></span></div>
+  <div class="top"><span>Уровень <b id="lv">1</b>/<span id="lt">14</span></span><span>Очки: <b id="sc">0</b></span></div>
   <div class="stage">
     <div class="name" id="nm"></div>
-    <div class="bar"><i id="mh"></i></div>
+    <div class="bar"><i id="mh"></i><em id="mt"></em></div>
     <div id="mon"></div>
     <div id="say"></div>
   </div>
   <div class="card">
     <div style="font-size:13px;color:var(--mut)">Твоё здоровье</div>
-    <div class="bar"><i id="ph"></i></div>
+    <div class="bar"><i id="ph"></i><em id="pt"></em></div>
     <div id="live">🎤 …</div>
     <div id="st"></div>
   </div>
   <div class="card"><div id="log"></div></div>
-  <div class="row">
-    <input id="tx" placeholder="Или напиши оскорбление и нажми Enter" autocomplete="off">
-    <button id="go">Врезать</button>
-  </div>
 </div>
 <div id="ov">
   <h1 id="ot">Покрой их матом</h1>
-  <p id="op">Разреши доступ к микрофону и крой монстров вслух. Чем разнообразнее оскорбления, тем больнее: повторы почти не работают, а серия подряд даёт бонус. Монстры бьют по таймеру — молчать нельзя.</p>
+  <p id="op">Разреши доступ к микрофону и крой монстров вслух. Чем жёстче мат, тем больнее: слабые оскорбления почти не ранят, а самые сильные бьют по-крупному. Повторы почти не работают, а серия подряд даёт бонус. Монстры бьют по таймеру — молчать нельзя.</p>
   <button id="ob">Начать бой</button>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const M=[
-{n:'Слизень-нытик',e:'🟢',hp:40,atk:5,t:4800},
-{n:'Гоблин-рэкетир',e:'👺',hp:70,atk:8,t:4200},
-{n:'Огр Борис',e:'👹',hp:110,atk:11,t:4000},
-{n:'Дракон Василий',e:'🐉',hp:160,atk:14,t:3800},
-{n:'Владыка Ада',e:'👿',hp:240,atk:18,t:3500}];
+{n:'Слизень-нытик',f:'разминка',e:'🟢',hp:40,atk:5,t:4800,q:'Я просто лужа, не трогай!'},
+{n:'Липкий Ползун',f:'Хуй-РПГ',e:'🪱',hp:55,atk:6,t:4600,q:'Булькь… иди сюда…'},
+{n:'Резинка-рыцарь',f:'Хуй-РПГ',e:'🛡️',hp:75,atk:8,t:4300,q:'Моя резина крепче твоих слов!'},
+{n:'Петушок Иван',f:'Петушок Иван',e:'🐓',hp:90,atk:8,t:4200,q:'Ко-ко-кого ты назвал петухом?!'},
+{n:'Орёл-пердун',f:'Орёл-пердун',e:'🦅',hp:110,atk:10,t:4000,q:'Пук-пук, готовься!'},
+{n:'Агент в чёрном',f:'Орёл-пердун',e:'🕶️',hp:130,atk:11,t:3900,q:'Мы знаем твой IP.'},
+{n:'Жук-лимитоед',f:'Жук-лимитоед',e:'🪲',hp:150,atk:12,t:3800,q:'Ем твои лимиты на завтрак.'},
+{n:'Глеб Маркетолог',f:'сайт-троллинг',e:'🤵',hp:170,atk:13,t:3700,q:'Давай созвонимся и обсудим воронку продаж.'},
+{n:'Принц Хуепутол',f:'Хуй-РПГ',e:'🥴',hp:190,atk:13,t:3600,q:'Всё пропало… ик… наливай.'},
+{n:'Однорукий Кастелян',f:'Souls-игра',e:'🗡️',hp:220,atk:15,t:3500,q:'Я не сдвинусь с места.'},
+{n:'Человек-Дюрекс',f:'Хуй-РПГ',e:'🦸',hp:260,atk:16,t:3400,q:'Я же хотел помочь миру!'},
+{n:'Туман забвения',f:'игра про память',e:'🌫️',hp:300,atk:17,t:3300,q:'Ты забудешь… как… тебя… звали…'},
+{n:'Пиздец Безликий',f:'Хуй-РПГ',e:'👁️',hp:340,atk:19,t:3200,q:'…'},
+{n:'ГЛЕБ: БОГ МАРКЕТИНГА',f:'сайт-троллинг',e:'📈',hp:380,atk:20,t:3100,q:'Я вижу твою воронку. Она дырявая.'},
+{n:'Милый котик на адском троне',f:'Адский мод',e:'😸',hp:420,atk:22,t:3000,q:'Мяу.'}];
+M.forEach(m=>m.hp*=2);
 const TAUNT=['Ай!','Да как ты смеешь!','Это было больно…','Я маме расскажу!','Ну ты и хам!','Мои чувства!','За языком следи!'];
 const ST=['хуй','хуе','хуи','хуя','хер','пизд','бляд','блят','ебан','ебат','ебал','ебуч','еблан','уеб','мудак','мудил','мудан','гондон','пидор','пидар','пидр','залуп','долбо','дебил','идиот','говн','дерьм','жоп','урод','козел','козл','скотин','мраз','гнид','падл','тварь','твар','придур','дурак','дурач','сволоч','ублюд','шлюх','чмош','нахуй','похуй','суч','сука','заеб','сран','срат','обосра','пердун','вонюч','ничтожеств','гавн'];
 const EX=new Set(['бля','блять','лох','чмо','нах','тупой','тупая','тупица','гад','слабак','трус','лузер','тупорылый','сопляк','кретин','имбецил','придурок','отстой']);
+const T3=['хуй','хуе','хуи','хуя','хую','нахуй','похуй','охуе','ахуе','пизд','пезд','бля','блят','еб','уеб','заеб','наеб','поеб','выеб','проеб','съеб','доеб','разъеб','отъеб','объеб','мудак','мудил','мудоз','мудан','залуп','пидор','пидар','пидр','пидо','долбоеб','долбоящ','манд','выблядок','шлюх','курв','шалав'];
+const T2=['говн','гавн','дерьм','жоп','сук','сучк','сучар','мраз','гнид','падл','падаль','тварь','твар','скотин','урод','дебил','идиот','кретин','имбецил','чмо','чмош','чмыр','гондон','гандон','дроч','срак','срал','сран','срат','обосра','пердун','перд','вонюч','подонок','паскуд','сволоч','ублюд','хер','хрен','нахер','захер','похер','козел','козл','гомик','гомосек','педик','педр','педер','онанист','лошар','лошпед','ничтожеств','отброс','мерзав','мерзк','выродк','мудло','дрянь'];
+const tier=w=>T3.some(s=>w.startsWith(s))?3:T2.some(s=>w.startsWith(s))?2:1;
 const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-я]/g,'');
-const isIns=w=>EX.has(w)||ST.some(s=>w.startsWith(s));
+const ST2=['еб','хуел','хуев','хуяк','хуес','хуйн','охуе','охуит','ахуе','нахер','захер','похер','пезд','пиздр','пидо','пида','бля','блят','сукин','сучк','сучар','манд','педик','педр','педер','гомик','гомосек','проститутк','шалав','курв','выблядок','выродк','ублюдин','мразот','паскуд','падаль','гадин','чмыр','лохушк','кретин','имбецил','даун','дураче','дура','тупорыл','тупоголов','говноед','говнюк','говнар','гавно','дерьмо','жополиз','срак','срал','сран','срат','обосрал','пердун','пердеж','вонюч','вонял','лошар','лошпед','неудачник','ничтожеств','отброс','мерзав','мерзк','подонок','подлец','подлюк','сволоч','дрочил','дрочер','дроч','онанист','херн','херов','хрен','пиздабол','пиздюк','пиздюл','пизданут','долбан','долбоящер','уебок','мудозвон','мудло','мудила','залупа','залупок','ебло','шмар','шваль','сопляк','петушар','чушпан','нытик','тряпка','отморозок','ублюдок','конченый','конченн','кончен','болван','дубина','бестолочь','балбес','остолоп','дурень','олух','козлина','козлище','гнилой','гниль','вшивый','тварина','скотобаза','сдохни','сдохн','подохни'];
+const EX2=new Set(['хули','хуле','хуйня','хуйню','ебать','ебаный','сука','суки','суку','суке','лохи','лохов','чмошник','дно','слизняк','червь','клоун','позор','фуфло','хлам','мусор','дрянь','хамло','хам','жлоб','жмот','тормоз','лопух','ушлепок','мудень','гавнюк','гондоны','гандоны','пидоры','пидорасы','мрази','твари','козлы','уроды','дураки','дебилы','идиоты','кретины','тупицы','тупые','тупого','нищеброд','баран','осел','козел','петух','гнида','падла']);
+const isIns=w=>EX.has(w)||EX2.has(w)||ST.some(s=>w.startsWith(s))||ST2.some(s=>w.startsWith(s));
 let lvl=0,mhp=0,php=100,score=0,run=false,tm=null,recent=[],combo=0,lastHit=0,rec=null,listen=false,proc={};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
 function st(m){$('st').textContent=m}
 function render(){
   const m=M[lvl];
-  $('nm').textContent=m.n;$('mon').textContent=m.e;
+  $('nm').textContent=m.n;$('mon').textContent=m.e;$('lt').textContent=M.length;
   $('mh').style.width=(100*mhp/m.hp)+'%';
-  $('ph').style.width=php+'%';
+  $('ph').style.width=php+'%';$('mt').textContent=mhp+' / '+m.hp;$('pt').textContent=php+' / 100';
   $('lv').textContent=lvl+1;$('sc').textContent=score;
 }
 function anim(cls){const el=$('mon');el.classList.remove('shake','atk');void el.offsetWidth;el.classList.add(cls)}
-function pop(t,c){const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.color=c;d.style.marginLeft=(Math.random()*120-60)+'px';document.querySelector('.stage').appendChild(d);setTimeout(()=>d.remove(),1000)}
-function chip(w){const s=document.createElement('span');s.textContent=w;const l=$('log');l.prepend(s);while(l.children.length>14)l.lastChild.remove()}
+function pop(t,c){const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.color=c;d.style.marginLeft=(Math.random()*120-60)+'px';document.querySelector('.stage').appendChild(d);setTimeout(()=>d.remove(),1400)}
+function chip(w,t){const s=document.createElement('span');s.className='t'+t;s.textContent=w;const l=$('log');l.prepend(s);while(l.children.length>14)l.lastChild.remove()}
 
 function hit(raw){
   if(!run)return;
-  const w=norm(raw);
+  const masked=raw.includes('*');
+  const w=masked?raw.toLowerCase():norm(raw);
   if(w==='читы'){score+=mhp;mhp=0;chip('читы');anim('shake');pop('ВАНШОТ!','#ff4d5e');$('say').textContent='«Это нечестно!»';render();win();return}
-  if(!w||!isIns(w))return;
+  if(!w||(!masked&&!isIns(w)))return;
   const now=Date.now();
   combo=now-lastHit<4000?combo+1:1;lastHit=now;
-  let d=6+Math.floor(Math.random()*7);
+  const tr=masked?3:tier(w);
+  let d=tr===3?18+Math.floor(Math.random()*11):tr===2?7+Math.floor(Math.random()*5):1+Math.floor(Math.random()*3);
   const stale=recent.includes(w);
   recent.push(w);if(recent.length>6)recent.shift();
   if(stale)d=Math.ceil(d*.3);else d=Math.round(d*(1+.1*Math.min(combo,10)));
   mhp=Math.max(0,mhp-d);score+=d;
-  chip(w);anim('shake');
-  pop('−'+d+(stale?' (приелось)':combo>2?' ×'+combo:''),stale?'#a99cc2':'#ffb347');
+  chip(w+' −'+d,tr);anim('shake');
+  pop('−'+d+(stale?' (приелось)':combo>2?' ×'+combo:''),stale?'#a99cc2':tr===3?'#ff4d5e':tr===2?'#ffb347':'#a99cc2');
   $('say').textContent='«'+TAUNT[Math.floor(Math.random()*TAUNT.length)]+'»';
   render();
   if(mhp<=0)win();
@@ -115,7 +130,7 @@ function sched(){
   tm=setTimeout(()=>{
     if(!run)return;
     php=Math.max(0,php-M[lvl].atk);anim('atk');
-    pop('−'+M[lvl].atk,'#ff4d5e');
+    pop('💔 −'+M[lvl].atk,'#ff4d5e');
     $('say').textContent='«Получай!»';
     render();
     if(php<=0)lose();else sched();
@@ -131,7 +146,7 @@ function lose(){
   run=false;clearTimeout(tm);stopRec();
   overlay('Тебя заобижали 💀','Монстры оказались сильнее. Очков: '+score+'.','Попробовать снова');lvl=-1;
 }
-function spawn(){mhp=M[lvl].hp;recent=[];combo=0;$('say').textContent='';render();run=true;sched()}
+function spawn(){mhp=M[lvl].hp;recent=[];combo=0;$('say').textContent='«'+M[lvl].q+'»';render();run=true;sched()}
 function begin(){
   $('ov').style.display='none';
   if(lvl===-1){lvl=0;php=100;score=0;$('log').innerHTML='';spawn();startRec();return}
@@ -140,7 +155,7 @@ function begin(){
 }
 
 function startRec(){
-  if(!SR){st('Распознавание речи тут не работает — открой в Chrome или пиши текстом внизу.');return}
+  if(!SR){st('Распознавание речи тут не работает — открой в Chrome или Edge.');return}
   if(rec)return;
   rec=new SR();rec.lang='ru-RU';rec.continuous=true;rec.interimResults=true;listen=true;proc={};
   rec.onresult=e=>{
@@ -154,7 +169,7 @@ function startRec(){
     $('live').textContent='🎤 '+live;
   };
   rec.onerror=e=>{
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){listen=false;st('Микрофон заблокирован ('+e.error+'). Нажми на замок слева от адреса и разреши микрофон, или пиши текстом внизу.')}
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){listen=false;st('Микрофон заблокирован ('+e.error+'). Нажми на замок слева от адреса и разреши микрофон.')}
     else if(e.error==='audio-capture')st('Микрофон не найден или занят другой программой.');
     else if(e.error==='network')st('Ошибка сети: Chrome отправляет речь в Google, нужен интернет.');
     else if(e.error==='no-speech')st('Тебя не слышно — проверь, какой микрофон выбран в системе и не выключен ли он.');
@@ -165,13 +180,7 @@ function startRec(){
 }
 function stopRec(){listen=false;try{rec&&rec.stop()}catch(_){}rec=null}
 
-function typed(){
-  const v=$('tx').value;$('tx').value='';
-  v.split(/\s+/).forEach(hit);
-}
 $('ob').onclick=begin;
-$('go').onclick=typed;
-$('tx').onkeydown=e=>{if(e.key==='Enter')typed()};
 lvl=0;mhp=M[0].hp;render();
 </script>
 </body>
