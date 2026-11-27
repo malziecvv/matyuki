@@ -6,46 +6,68 @@
 <title>Покрой их матом</title>
 <style>
 :root{color-scheme:dark;--bg:#14101c;--card:#221a30;--tx:#f3eefc;--mut:#a99cc2;--red:#ff4d5e;--grn:#4ade80;--acc:#ffb347;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:#14101c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center}
 #app{width:100%;max-width:560px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .top{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
 .top b{color:var(--acc)}
-.stage{position:relative;background:var(--card);border-radius:18px;padding:16px;text-align:center;overflow:hidden}
-.name{font-weight:700;font-size:18px}
+.stage{position:relative;background:#1a1326;border-radius:18px;padding:16px;text-align:center;overflow:hidden;min-height:350px;display:flex;flex-direction:column}
+#bg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+#bgw{filter:hue-rotate(var(--h,0deg));transition:filter .6s}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:fl .45s ease-in-out infinite alternate}
+@keyframes fl{from{transform:scale(1,.9)}to{transform:scale(.92,1.08)}}
+.name,.bar,#mon,#say{position:relative;z-index:1}
+.name{font-weight:700;font-size:18px;text-shadow:0 2px 4px #000}
 .bar{position:relative;height:22px;background:#0d0914;border-radius:8px;overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;width:100%;transition:width .25s}
 .bar em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-style:normal;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
 #mh{background:var(--red)}#ph{background:var(--grn)}
-#mon{font-size:120px;line-height:1.1;user-select:none}
+#mon{flex:1;display:flex;align-items:center;justify-content:center;font-size:120px;line-height:1.1;user-select:none}
 #mon.shake{animation:sh .25s}
 @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-14px) rotate(-6deg)}75%{transform:translateX(14px) rotate(6deg)}}
 #mon.atk{animation:at .35s}
 @keyframes at{0%{transform:scale(1)}50%{transform:scale(1.35) translateY(20px)}100%{transform:scale(1)}}
-#say{min-height:22px;color:var(--mut);font-style:italic}
-#bub{position:absolute;top:48px;right:14px;max-width:46%;background:#f3eefc;color:#1a1020;border-radius:14px;padding:8px 12px;font-size:14px;font-weight:600;opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s;pointer-events:none;z-index:2}
+#say{align-self:center;background:rgba(10,6,16,.72);color:#d8cfee;padding:5px 14px;border-radius:12px;font-style:italic;font-size:15px}
+#say:empty{display:none}
+.pop{position:absolute;left:50%;top:48%;white-space:nowrap;font-weight:800;font-size:34px;text-shadow:0 2px 4px #000;pointer-events:none;animation:up 1.4s forwards;z-index:4}
+@keyframes up{from{transform:translate(-50%,0)}to{transform:translate(-50%,-90px);opacity:0}}
+#bub{position:absolute;top:84px;right:14px;max-width:46%;background:#f3eefc;color:#1a1020;border-radius:14px;padding:8px 12px;font-size:14px;font-weight:600;opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s;pointer-events:none;z-index:3}
 #bub.on{opacity:1;transform:scale(1)}
 #bub:after{content:"";position:absolute;left:22px;bottom:-8px;border:8px solid transparent;border-top-color:#f3eefc;border-bottom:0}
-.pop{position:absolute;left:50%;top:45%;font-weight:800;font-size:34px;text-shadow:0 2px 4px #000;pointer-events:none;animation:up 1.4s forwards}
-@keyframes up{to{transform:translate(-50%,-90px);opacity:0}}
 .card{background:var(--card);border-radius:14px;padding:12px}
 #live{min-height:22px;color:var(--tx)}
 #st{font-size:13px;color:var(--mut);margin-top:4px}
 #log{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
 #log span{background:#3a2a55;border-radius:12px;padding:3px 10px;font-size:14px}
 #log span.t3{background:#8a1c30}#log span.t2{background:#7a5a1a}#log span.t1{background:#3a3550;color:#a99cc2}
-input{flex:1;min-width:0;background:#0d0914;color:var(--tx);border:1px solid #3a2a55;border-radius:10px;padding:10px;font-size:16px}
-button{background:var(--acc);color:#1a1020;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:16px;cursor:pointer}
+.legend{font-size:12px;color:var(--mut);margin-top:8px}
 #ov{position:fixed;inset:0;background:rgba(10,6,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;z-index:5}
 #ov h1{margin:0;font-size:28px}
 #ov p{margin:0;color:var(--mut);max-width:420px}
+#ob{background:var(--acc);color:#1a1020;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:16px;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="app">
-  <div class="top"><span>Уровень <b id="lv">1</b>/<span id="lt">14</span></span><span>Очки: <b id="sc">0</b></span></div>
+  <div class="top"><span>Уровень <b id="lv">1</b>/<span id="lt">15</span></span><span>Очки: <b id="sc">0</b></span></div>
   <div class="stage">
+    <svg id="bg" viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="br" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#2b2140"/><path d="M0 .5H40M0 10.5H40M.5 0V10M20.5 10V20" stroke="#1a1326" stroke-width="1.5" fill="none"/></pattern>
+        <radialGradient id="vg" cx="50%" cy="58%" r="70%"><stop offset="50%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".7"/></radialGradient>
+      </defs>
+      <g id="bgw">
+        <rect width="400" height="232" fill="url(#br)"/>
+        <path d="M146 232V124a54 54 0 0 1 108 0V232Z" fill="#0d0816"/>
+        <path d="M134 232V122a66 66 0 0 1 132 0V232" fill="none" stroke="#3d3058" stroke-width="9"/>
+        <rect y="232" width="400" height="108" fill="#1f1733"/>
+        <path d="M0 236H400M0 262H400M0 300H400M200 232V340M150 232L90 340M250 232L310 340M100 232L-10 340M300 232L410 340" stroke="#130d21" stroke-width="2" fill="none"/>
+      </g>
+      <g transform="translate(58 128)"><rect x="-4" y="14" width="8" height="34" fill="#4a3a28"/><path class="fl" d="M0 -24C11 -9 9 6 0 13C-9 6 -11 -9 0 -24Z" fill="#ff8a1f"/><path class="fl" d="M0 -9C5 0 4 7 0 11C-4 7 -5 0 0 -9Z" fill="#ffd23f"/></g>
+      <g transform="translate(342 128)"><rect x="-4" y="14" width="8" height="34" fill="#4a3a28"/><path class="fl" d="M0 -24C11 -9 9 6 0 13C-9 6 -11 -9 0 -24Z" fill="#ff8a1f"/><path class="fl" d="M0 -9C5 0 4 7 0 11C-4 7 -5 0 0 -9Z" fill="#ffd23f"/></g>
+      <rect width="400" height="340" fill="url(#vg)"/>
+    </svg>
     <div class="name" id="nm"></div>
     <div class="bar"><i id="mh"></i><em id="mt"></em></div>
     <div id="mon"></div>
@@ -58,7 +80,10 @@ button{background:var(--acc);color:#1a1020;border:0;border-radius:10px;padding:1
     <div id="live">🎤 …</div>
     <div id="st"></div>
   </div>
-  <div class="card"><div id="log"></div></div>
+  <div class="card">
+    <div id="log"></div>
+    <div class="legend">красный — сильный мат · жёлтый — средний · серый — слабый</div>
+  </div>
 </div>
 <div id="ov">
   <h1 id="ot">Покрой их матом</h1>
@@ -122,7 +147,7 @@ function render(){
   $('nm').textContent=m.n;$('mon').textContent=m.e;$('lt').textContent=M.length;
   $('mh').style.width=(100*mhp/m.hp)+'%';
   $('ph').style.width=php+'%';$('mt').textContent=mhp+' / '+m.hp;$('pt').textContent=php+' / 100';
-  $('lv').textContent=lvl+1;$('sc').textContent=score;
+  $('lv').textContent=lvl+1;$('sc').textContent=score;document.querySelector('.stage').style.setProperty('--h',(lvl*25)+'deg');
 }
 function anim(cls){const el=$('mon');el.classList.remove('shake','atk');void el.offsetWidth;el.classList.add(cls)}
 function pop(t,c){const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.color=c;d.style.marginLeft=(Math.random()*120-60)+'px';document.querySelector('.stage').appendChild(d);setTimeout(()=>d.remove(),1400)}
