@@ -24,6 +24,9 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-
 #mon.atk{animation:at .35s}
 @keyframes at{0%{transform:scale(1)}50%{transform:scale(1.35) translateY(20px)}100%{transform:scale(1)}}
 #say{min-height:22px;color:var(--mut);font-style:italic}
+#bub{position:absolute;top:48px;right:14px;max-width:46%;background:#f3eefc;color:#1a1020;border-radius:14px;padding:8px 12px;font-size:14px;font-weight:600;opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s;pointer-events:none;z-index:2}
+#bub.on{opacity:1;transform:scale(1)}
+#bub:after{content:"";position:absolute;left:22px;bottom:-8px;border:8px solid transparent;border-top-color:#f3eefc;border-bottom:0}
 .pop{position:absolute;left:50%;top:45%;font-weight:800;font-size:34px;text-shadow:0 2px 4px #000;pointer-events:none;animation:up 1.4s forwards}
 @keyframes up{to{transform:translate(-50%,-90px);opacity:0}}
 .card{background:var(--card);border-radius:14px;padding:12px}
@@ -47,6 +50,7 @@ button{background:var(--acc);color:#1a1020;border:0;border-radius:10px;padding:1
     <div class="bar"><i id="mh"></i><em id="mt"></em></div>
     <div id="mon"></div>
     <div id="say"></div>
+    <div id="bub"></div>
   </div>
   <div class="card">
     <div style="font-size:13px;color:var(--mut)">Твоё здоровье</div>
@@ -80,6 +84,25 @@ const M=[
 {n:'ГЛЕБ: БОГ МАРКЕТИНГА',f:'сайт-троллинг',e:'📈',hp:380,atk:20,t:3100,q:'Я вижу твою воронку. Она дырявая.'},
 {n:'Милый котик на адском троне',f:'Адский мод',e:'😸',hp:420,atk:22,t:3000,q:'Мяу.'}];
 M.forEach(m=>m.hp*=2);
+const PH=[
+['Бульк!','Я просто лужа…','Отстань, а?'],
+['Иди сюда…','Бульк… хвать!','Я в луже, ты в луже…'],
+['Растяни меня, если сможешь!','Моя резина прочнее!','Щит из латекса!'],
+['Ко-ко-ко!','Я тут главный петух!','Зёрнышки мои!'],
+['Пук!','Лечу и пукаю!','Принюхайся-ка!'],
+['Мы за тобой следим.','Твой IP у нас.','Пройдёмте.'],
+['Ем твои лимиты!','Ещё один лимит — ням!','Прогресс проекта: 99%'],
+['Давай про воронку?','Нужен лид-магнит!','Это не оскорбление, это отзыв.'],
+['Наливай…','Всё пропало, ик!','Я тут посижу.'],
+['Не пройдёшь.','Я стою здесь веками.','Одной рукой хватит.'],
+['Я хотел помочь!','Я защищаю мир!','Давай без обид.'],
+['Ты что-то забыл…','Кто ты…','Как тебя звали?'],
+['…','Хаос близко.','……'],
+['Я вижу твою воронку.','Конверсия — это судьба.','Склонись перед KPI!'],
+['Мяу.','Мур-мур.','Погладь меня… если сможешь.']];
+let bt=null,bh=null;
+function showB(t){const b=$('bub');b.textContent=t;b.classList.add('on');clearTimeout(bh);bh=setTimeout(()=>b.classList.remove('on'),2800)}
+function bubLoop(){clearTimeout(bt);bt=setTimeout(()=>{if(!run)return;const a=PH[lvl]||[];if(a.length)showB(a[Math.floor(Math.random()*a.length)]);bubLoop()},2500+Math.random()*2500)}
 const TAUNT=['Ай!','Да как ты смеешь!','Это было больно…','Я маме расскажу!','Ну ты и хам!','Мои чувства!','За языком следи!'];
 const ST=['хуй','хуе','хуи','хуя','хер','пизд','бляд','блят','ебан','ебат','ебал','ебуч','еблан','уеб','мудак','мудил','мудан','гондон','пидор','пидар','пидр','залуп','долбо','дебил','идиот','говн','дерьм','жоп','урод','козел','козл','скотин','мраз','гнид','падл','тварь','твар','придур','дурак','дурач','сволоч','ублюд','шлюх','чмош','нахуй','похуй','суч','сука','заеб','сран','срат','обосра','пердун','вонюч','ничтожеств','гавн'];
 const EX=new Set(['бля','блять','лох','чмо','нах','тупой','тупая','тупица','гад','слабак','трус','лузер','тупорылый','сопляк','кретин','имбецил','придурок','отстой']);
@@ -137,7 +160,7 @@ function sched(){
     if(php<=0)lose();else sched();
   },M[lvl].t);
 }
-function overlay(t,p,b){$('ot').textContent=t;$('op').textContent=p;$('ob').textContent=b;$('ov').style.display='flex'}
+function overlay(t,p,b){$('bub').classList.remove('on');$('ot').textContent=t;$('op').textContent=p;$('ob').textContent=b;$('ov').style.display='flex'}
 function win(){
   run=false;clearTimeout(tm);
   if(lvl===M.length-1){stopRec();overlay('Ты победил всех! 🏆','Итого очков: '+score+'. Монстры в слезах, мама гордится.','Сыграть ещё раз');lvl=-1;return}
@@ -147,7 +170,7 @@ function lose(){
   run=false;clearTimeout(tm);stopRec();
   overlay('Тебя заобижали 💀','Монстры оказались сильнее. Очков: '+score+'.','Попробовать снова');lvl=-1;
 }
-function spawn(){mhp=M[lvl].hp;recent=[];combo=0;$('say').textContent='«'+M[lvl].q+'»';render();run=true;sched()}
+function spawn(){mhp=M[lvl].hp;recent=[];combo=0;$('say').textContent='«'+M[lvl].q+'»';render();run=true;sched();bubLoop()}
 function begin(){
   $('ov').style.display='none';
   if(lvl===-1){lvl=0;php=100;score=0;$('log').innerHTML='';spawn();startRec();return}
