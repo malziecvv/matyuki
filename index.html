@@ -160,6 +160,7 @@ const PHH=[
 ['Шшш!','Мяу?!']];
 const PA=['Хлюп!','Хвать!','Получай латексом!','Ко-ко-кудах!','Пуууук!','Это протокол.','Ам-ням!','Оффер ограничен!','Бульк… бац!','Не пройдёшь!','Прости, но так надо!','Забудь…','…!','Конверсия падает!','Мяу!'];
 let lastB=0;
+let recOn=false;setInterval(()=>{if(listen&&rec&&!recOn){try{rec.start()}catch(_){}}},3000);
 let bt=null,bh=null;
 function showB(t){lastB=Date.now();const b=$('bub');b.textContent=t;b.classList.add('on');clearTimeout(bh);bh=setTimeout(()=>b.classList.remove('on'),2800)}
 function bubLoop(){clearTimeout(bt);bt=setTimeout(()=>{if(!run)return;const a=PH[lvl]||[];if(a.length)showB(a[Math.floor(Math.random()*a.length)]);bubLoop()},2500+Math.random()*2500)}
@@ -271,8 +272,13 @@ function startRec(){
     let live='';
     for(let i=e.resultIndex;i<e.results.length;i++){
       const t=e.results[i][0].transcript;live=t;
-      const ws=t.trim().split(/\s+/);
-      for(let k=0;k<ws.length;k++){const key=i+':'+k;if(proc[key])continue;if(!run){proc[key]=1;continue}if(hit(ws[k]))proc[key]=1}
+      const seen={};
+      for(const w0 of t.trim().split(/\s+/)){
+        const lw=w0.toLowerCase(),n=(seen[lw]=(seen[lw]||0)+1),ck=i+'|'+lw;
+        if((proc[ck]||0)>=n)continue;
+        if(!run){proc[ck]=n;continue}
+        if(hit(w0))proc[ck]=n;
+      }
     }
     $('live').textContent='🎤 '+live;
   };
@@ -283,7 +289,8 @@ function startRec(){
     else if(e.error==='no-speech')st('Тебя не слышно — проверь, какой микрофон выбран в системе и не выключен ли он.');
     else st('Ошибка распознавания: '+e.error);
   };
-  rec.onend=()=>{proc={};if(listen){try{rec.start()}catch(_){}}};
+  rec.onstart=()=>{recOn=true};
+  rec.onend=()=>{recOn=false;proc={};if(listen)setTimeout(()=>{if(!listen)return;try{rec.start()}catch(_){}},250)};
   try{rec.start();st(location.protocol==='file:'?'Страница открыта как файл — Chrome часто не даёт микрофон на file://. Запусти через localhost или открой онлайн-версию.':'Микрофон слушает. Говори по-русски!')}catch(_){st('Не удалось включить микрофон.')}
 }
 function stopRec(){listen=false;try{rec&&rec.stop()}catch(_){}rec=null}
